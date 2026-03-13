@@ -1,4 +1,4 @@
--- +goose Up
+    -- +goose Up
 CREATE TABLE IF NOT EXISTS milova_refresh_tokens (
     id uuid NOT NULL PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id uuid NOT NULL ,

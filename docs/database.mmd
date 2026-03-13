@@ -1,0 +1,21 @@
+erDiagram
+    milova_users {
+        uuid id PK
+        varchar email "email пользователей"
+        varchar password "хэш-пароль"
+        varchar display_name
+        varchar avatar_url
+        timestampz created_at
+        timestampz updated_at
+    }
+
+    milova_refresh_tokens {
+        uuid id PK
+        uuid user_id FK
+        varchar token_hash "хэш-токена"
+        varchar user_agent
+        varchar ip_address
+        timestampz created_at
+    }
+
+    milova_refresh_tokens ||--|| milova_users: user_id
