@@ -1,21 +1,120 @@
 erDiagram
     milova_users {
         uuid id PK
-        varchar email "email пользователей"
-        varchar password "хэш-пароль"
+        varchar email "UNIQUE NOT NULL"
+        varchar password_hash "NOT NULL"
         varchar display_name
         varchar avatar_url
-        timestampz created_at
-        timestampz updated_at
+        boolean is_deleted "DEFAULT false"
+        timestamptz created_at
+        timestamptz updated_at
     }
 
     milova_refresh_tokens {
         uuid id PK
         uuid user_id FK
-        varchar token_hash "хэш-токена"
+        varchar token_hash "UNIQUE NOT NULL"
         varchar user_agent
         varchar ip_address
-        timestampz created_at
+        timestamptz expires_at "NOT NULL"
+        timestamptz created_at
     }
 
-    milova_refresh_tokens ||--|| milova_users: user_id
+    milova_accounts {
+        uuid id PK
+        uuid user_id FK
+        varchar name "NOT NULL"
+        varchar currency "DEFAULT RUB"
+        bigint balance "DEFAULT 0"
+        varchar icon
+        varchar color
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    milova_categories {
+        uuid id PK
+        uuid user_id FK "NULL = системная"
+        varchar name "NOT NULL"
+        varchar icon
+        varchar color
+        boolean is_system "DEFAULT false"
+        timestamptz created_at
+    }
+
+    milova_transactions {
+        uuid id PK
+        uuid user_id FK
+        uuid category_id FK "nullable"
+        uuid from_account_id FK "nullable"
+        uuid to_account_id FK "nullable"
+        bigint amount "в копейках"
+        transaction_type type "income/expense/transfer"
+        text description
+        date date "NOT NULL"
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    milova_budgets {
+        uuid id PK
+        uuid user_id FK
+        uuid category_id FK
+        bigint limit_amount "в копейках"
+        int period_year "NOT NULL"
+        int period_month "NOT NULL"
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    milova_recurring_transactions {
+        uuid id PK
+        uuid user_id FK
+        uuid account_id FK
+        uuid category_id FK "nullable"
+        bigint amount "в копейках"
+        transaction_type type "income/expense/transfer"
+        text description
+        varchar frequency "daily/weekly/monthly/yearly"
+        date next_date "NOT NULL"
+        date ends_at "nullable"
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    milova_goals {
+        uuid id PK
+        uuid user_id FK
+        uuid account_id FK "nullable"
+        varchar name "NOT NULL"
+        bigint target_amount "в копейках"
+        bigint current_amount "DEFAULT 0"
+        date deadline "nullable"
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    milova_notifications {
+        uuid id PK
+        uuid user_id FK
+        varchar type "budget_exceeded/goal_reached/..."
+        jsonb payload
+        boolean is_read "DEFAULT false"
+        timestamptz created_at
+    }
+
+    milova_users ||--o{ milova_refresh_tokens : "user_id"
+    milova_users ||--o{ milova_accounts : "user_id"
+    milova_users ||--o{ milova_categories : "user_id"
+    milova_users ||--o{ milova_transactions : "user_id"
+    milova_users ||--o{ milova_budgets : "user_id"
+    milova_users ||--o{ milova_recurring_transactions : "user_id"
+    milova_users ||--o{ milova_goals : "user_id"
+    milova_users ||--o{ milova_notifications : "user_id"
+    milova_accounts ||--o{ milova_transactions : "from_account_id"
+    milova_accounts ||--o{ milova_transactions : "to_account_id"
+    milova_accounts ||--o{ milova_recurring_transactions : "account_id"
+    milova_accounts ||--o{ milova_goals : "account_id"
+    milova_categories ||--o{ milova_transactions : "category_id"
+    milova_categories ||--o{ milova_budgets : "category_id"
+    milova_categories ||--o{ milova_recurring_transactions : "category_id"
